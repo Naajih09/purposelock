@@ -1,5 +1,5 @@
 import * as StellarSdk from '@stellar/stellar-sdk';
-import {lockState,refundPlan,aggregate,short,fmt,RESERVE} from './logic.js';
+import {lockState,refundPlan,aggregate,short,fmt,RESERVE,friendlyError,truncateBytes} from './logic.js';
 const server=new StellarSdk.Horizon.Server('https://horizon-testnet.stellar.org');
 const NET=StellarSdk.Networks.TESTNET, $=s=>document.querySelector(s);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
@@ -26,12 +26,13 @@ $('#makeWallets').onclick=async e=>{e.target.disabled=true;$('#walletMsg').textC
   try{await ensureWallets();$('#walletMsg').textContent='Wallets ready on testnet.'}catch(err){$('#walletMsg').textContent=err.message} e.target.disabled=false};
 $('#createForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),msg=$('#createMsg');
   try{msg.textContent='Creating wallets + lock account on testnet…';await ensureWallets();
+  const dest=(f.get('destination')||'').trim(); if(dest&&!StellarSdk.StrKey.isValidEd25519PublicKey(dest))throw new Error('Destination Stellar address is not valid — check it or leave it blank.');
   const lockKp=StellarSdk.Keypair.random();
   let tx=await txFrom(kp('creator'),[StellarSdk.Operation.createAccount({destination:lockKp.publicKey(),startingBalance:String(RESERVE)})],'PurposeLock create');
-  await submit(tx,'Lock account created');
+  tx.sign(kp('creator'));await submit(tx,'Lock account created');
   const purpose=f.get('purpose');
   tx=await txFrom(lockKp,[
-    StellarSdk.Operation.manageData({name:'pl_purpose',value:purpose.slice(0,64)}),
+    StellarSdk.Operation.manageData({name:'pl_purpose',value:truncateBytes(purpose,64)}),
     StellarSdk.Operation.manageData({name:'pl_category',value:f.get('category')}),
     StellarSdk.Operation.setOptions({signer:{ed25519PublicKey:kp('creator').publicKey(),weight:1}}),
     StellarSdk.Operation.setOptions({signer:{ed25519PublicKey:kp('releaser').publicKey(),weight:1}}),
@@ -40,10 +41,10 @@ $('#createForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.ta
   tx.sign(lockKp);await submit(tx,'2-of-2 multisig set (master key disabled)');
   const lock={id:lockKp.publicKey(),purpose,category:f.get('category'),target:+f.get('target'),
     deadline:new Date(f.get('deadline')).getTime(),releaserName:f.get('releaserName'),
-    destination:f.get('destination')||kp('destination').publicKey(),
+    destination:dest||kp('destination').publicKey(),
     creator:kp('creator').publicKey(),releaser:kp('releaser').publicKey(),created:Date.now()};
   locks.unshift(lock);store.set('pl_locks',locks);msg.textContent='Lock live on testnet. Share it and chip in.';renderLocks();
-  }catch(err){msg.textContent='Failed: '+(err.response?.data?.extras?.result_codes?.operations?.join(',')||err.message)}};
+  }catch(err){msg.textContent='Failed: '+friendlyError(err)}};
 async function lockData(lock){try{const acc=await server.loadAccount(lock.id);
   const balance=parseFloat(acc.balances.find(b=>b.asset_type==='native').balance);
   const pays=await server.payments().forAccount(lock.id).limit(100).order('desc').call();
@@ -106,7 +107,7 @@ async function act(b){const lock=locks.find(l=>l.id===b.dataset.id),msg=document
     tx.sign(kp('creator'));tx.sign(kp('releaser'));await submit(tx,`Refunded contributors — ${lock.purpose}`);
     lock.refunded=true;store.set('pl_locks',locks)}
   renderWallets();renderLocks();
-  }catch(err){msg.textContent='Failed: '+(err.response?.data?.extras?.result_codes?.operations?.join(',')||err.message);b.disabled=false}}
+  }catch(err){msg.textContent='Failed: '+friendlyError(err);b.disabled=false}}
 // import shared lock
 if(location.hash.startsWith('#lock=')){try{const lock=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
   if(!locks.find(l=>l.id===lock.id)){locks.unshift(lock);store.set('pl_locks',locks)}}catch{}}

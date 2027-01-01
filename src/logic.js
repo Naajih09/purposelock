@@ -22,3 +22,13 @@ export function aggregate(payments,lockAccount){
 }
 export const short=a=>a?a.slice(0,6)+'…'+a.slice(-4):'';
 export const fmt=n=>Number(n).toLocaleString('en-NG',{maximumFractionDigits:2});
+export function friendlyError(err){
+  const codes=err?.response?.data?.extras?.result_codes;
+  const all=[codes?.transaction,...(codes?.operations||[])].filter(Boolean);
+  const map={tx_bad_auth:'Signature missing or not authorised — please try again.',tx_bad_seq:'Account sequence changed — please try again.',tx_insufficient_balance:'Not enough test XLM in the wallet for this step.',op_underfunded:'Not enough test XLM in the wallet for this step.',op_low_reserve:'Amount is below the Stellar account reserve.',op_already_exists:'That lock account already exists — please try again.',op_no_destination:'Destination account does not exist on testnet yet.',tx_too_late:'Transaction expired — please try again.'};
+  for(const c of all) if(map[c]) return map[c];
+  if(all.length) return 'Stellar rejected this: '+all.join(', ')+'. Please check the details and try again.';
+  if(/friendbot/i.test(err?.message||'')) return 'Testnet funding (Friendbot) failed — check connection and try again.';
+  return err?.message||'Something went wrong — please try again.';
+}
+export function truncateBytes(str,max=64){const enc=new TextEncoder();let out='';for(const ch of String(str)){if(enc.encode(out+ch).length>max)break;out+=ch}return out}

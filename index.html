@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PurposeLock — money that can only go where it was promised</title>
+<meta name="description" content="Purpose-locked group money on Stellar testnet: contributors chip in, a trusted releaser and the creator co-sign release to the named destination — or refund everyone first.">
+<link rel="stylesheet" href="/src/style.css"></head><body>
+<header><a class="logo" href="#">🔒 Purpose<span>Lock</span></a><span class="pill testnet">Stellar testnet · no real money</span></header>
+<main>
+<section class="hero"><p class="eyebrow">School fees · supplier stock · rent · family projects</p>
+<h1>Money that can only go <em>where it was promised.</em></h1>
+<p class="sub">Family and friends chip into a lock for one named purpose. The lock is a real Stellar account neither side controls alone: release needs <b>both</b> the creator and a trusted releaser to co-sign — and before release, contributors can be refunded in full view of everyone.</p>
+<div class="cta"><a class="btn primary" href="#create">Create a lock</a><a class="btn" href="#how">How it works</a></div>
+<div class="stats"><div><b>2-of-2</b><span>co-signed release</span></div><div><b>100%</b><span>on-chain, checkable</span></div><div><b>Refund-first</b><span>before any release</span></div></div></section>
+
+<section id="how" class="card"><h2>How it works</h2><ol class="steps">
+<li><b>Create.</b> Name the purpose, target, destination and a trusted releaser. PurposeLock creates a dedicated Stellar testnet account and sets it to 2-of-2 multisig (creator + releaser), master key disabled.</li>
+<li><b>Chip in.</b> Share the lock link on WhatsApp. Every contribution is a real testnet payment anyone can verify on the explorer.</li>
+<li><b>Prove.</b> Add evidence checkpoints (invoice note, admission letter reference) — their SHA-256 hash is written on-chain, co-signed.</li>
+<li><b>Release or refund.</b> Both signers co-sign: either the whole balance merges to the named destination, or every contributor is paid back proportionally. One person alone can do neither.</li></ol>
+<p class="honest">Honest limits: this runs on Stellar <b>testnet</b> with valueless test XLM. Demo wallets live in your browser only — never use them for real funds. Real-money version needs a licensed partner and audited custody; PurposeLock never holds naira.</p></section>
+
+<section class="card" id="wallets"><h2>Your testnet wallets</h2><p class="muted">Generated in your browser, funded free by Friendbot. Creator, releaser, contributor and destination are separate keys so you can feel the 2-of-2 rule.</p>
+<div id="walletList" class="wallets"></div><button class="btn" id="makeWallets">Create / fund my wallets</button> <span id="walletMsg" class="muted"></span></section>
+
+<section class="card" id="create"><h2>Create a purpose lock</h2>
+<form id="createForm">
+<label>Purpose<input name="purpose" required maxlength="60" placeholder="e.g. Aisha's school fees — Term 2"></label>
+<label>Category<select name="category"><option>School fees</option><option>Supplier stock</option><option>Rent</option><option>Family project</option><option>Business milestone</option><option>Other</option></select></label>
+<label>Target (test XLM)<input name="target" type="number" min="1" step="any" value="100" required></label>
+<label>Deadline<input name="deadline" type="date" required></label>
+<label>Trusted releaser name<input name="releaserName" required placeholder="e.g. Uncle Musa"></label>
+<label>Destination Stellar address<input name="destination" placeholder="Leave blank to use my destination wallet"></label>
+<button class="btn primary big" type="submit">Create lock on testnet</button><p id="createMsg" class="muted"></p></form></section>
+
+<section class="card"><h2>Your locks</h2><div id="locks"><p class="muted">No locks yet. Create one above — it appears here with live on-chain balance and contributors.</p></div></section>
+
+<section class="card"><h2>Proof log</h2><div id="proof"><p class="muted">Every transaction you make here is listed with its hash and explorer link.</p></div></section>
+</main>
+<footer><p><b>PurposeLock</b> by NaajihBiz · Built for Stellar Hacks: Full Orbit · Testnet only, no real money</p>
+<p><a href="https://biyani.com.ng">Biyani — run your business, know your money</a> · <a href="https://naajihplatform-user-web-3y9z.vercel.app/">Join NaajihBiz early access</a></p></footer>
+<script type="module" src="/src/main.js"></script></body></html>

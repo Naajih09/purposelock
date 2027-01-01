@@ -1,0 +1,25 @@
+{
+  "name": "purposelock",
+  "version": "0.1.0",
+  "description": "PurposeLock \u2014 2-of-2 purpose-locked group money on Stellar testnet",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/logic.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^13.3.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  },
+  "type": "module"
+}

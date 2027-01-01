@@ -61,8 +61,10 @@ async function renderLocks(){const el=$('#locks');if(!locks.length)return;
     Lock <a target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/account/${lock.id}">${short(lock.id)}</a> → destination ${short(lock.destination)} · releaser ${lock.releaserName} (${short(lock.releaser)})</div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="contrib">${d.contribs.length?d.contribs.map(c=>`👤 ${short(c.from)} — ${fmt(c.amount)} test XLM`).join('<br>'):'No contributions yet.'}</div>
-    ${['funding','ready','expired'].includes(d.state)?`<div class="row">
-      <button class="btn primary" data-act="chip" data-id="${lock.id}">Chip in 25</button>
+    ${['funding','ready','expired'].includes(d.state)?`<div class="chiprow">
+      <label for="amt-${lock.id}">Chip-in amount (test XLM)</label>
+      <input id="amt-${lock.id}" type="number" inputmode="decimal" min="0.0000001" step="any" value="25">
+      <button class="btn primary" data-act="chip" data-id="${lock.id}">Chip in</button></div><div class="row">
       <button class="btn" data-act="evidence" data-id="${lock.id}">Add evidence checkpoint</button>
       <button class="btn" data-act="release" data-id="${lock.id}">Co-sign release</button>
       <button class="btn warn" data-act="refund" data-id="${lock.id}">Refund contributors</button>
@@ -79,7 +81,8 @@ async function act(b){const lock=locks.find(l=>l.id===b.dataset.id),msg=document
   try{b.disabled=true;
   if(b.dataset.act==='copy'){await navigator.clipboard.writeText(b.dataset.share);msg.textContent='Lock link copied.';return}
   await ensureWallets();
-  if(b.dataset.act==='chip'){const amt=+(prompt('Chip in how many test XLM?','25')||0);if(!amt)return;
+  if(b.dataset.act==='chip'){const amt=parseFloat(document.getElementById('amt-'+lock.id)?.value);
+    if(!Number.isFinite(amt)||amt<=0){msg.textContent='Enter a chip-in amount above 0 test XLM.';b.disabled=false;return}
     const tx=await txFrom(kp('contributor'),[StellarSdk.Operation.payment({destination:lock.id,asset:StellarSdk.Asset.native(),amount:String(amt)})],'PurposeLock chip-in');
     tx.sign(kp('contributor'));await submit(tx,`Contribution ${amt} test XLM → ${lock.purpose}`)}
   if(b.dataset.act==='evidence'){const note=prompt('Evidence note (invoice / admission letter reference). Its hash goes on-chain:');if(!note)return;
